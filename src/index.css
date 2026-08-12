@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+@theme {
+  --color-command-blue: #2563eb;
+  --color-command-blue-soft: #dbeafe;
+  --color-command-slate: #0f172a;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --radius-panel: 14px;
+  --radius-control: 8px;
+
+  --shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-panel-hover: 0 4px 12px -2px rgb(15 23 42 / 0.1);
+
+  --ease-command: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: rgb(37 99 235 / 0.18);
+    color: #0f172a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+}
+
+@layer components {
+  /* ---- Layout chrome ---- */
+  .sidebar-item {
+    @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-slate-900;
+  }
+
+  .sidebar-item--active {
+    @apply bg-blue-600 text-white shadow-sm hover:bg-blue-700 hover:text-white;
+  }
+
+  .nav-group-label {
+    @apply mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  /* ---- Panels / cards ---- */
+  .panel {
+    @apply flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border border-gray-200 bg-white;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .panel-header {
+    @apply flex items-center gap-3 border-b border-gray-100 px-4 py-3;
+  }
+
+  .panel-title {
+    @apply truncate text-sm font-semibold text-slate-800;
+  }
+
+  .panel-subtitle {
+    @apply truncate text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .metric-card {
+    @apply rounded-xl border border-gray-200 bg-white px-4 py-3;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .metric-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .metric-value {
+    @apply mt-1 font-bold tracking-tight text-slate-900 tabular-nums;
+    font-size: clamp(1.05rem, 1.35vw, 1.5rem);
+    line-height: 1.2;
+    overflow-wrap: break-word;
+  }
+
+  .metric-footnote {
+    @apply mt-0.5 font-mono text-[9px] tracking-wider text-slate-400;
+  }
+
+  /* ---- Status primitives ---- */
+  .status-dot {
+    @apply h-2 w-2 shrink-0 rounded-full;
+    animation: pulse-dot 1.8s ease-in-out infinite;
+  }
+
+  .status-dot--green {
+    @apply bg-emerald-500;
+    animation: none;
+  }
+
+  .status-dot--amber {
+    @apply bg-amber-500;
+    animation: none;
+  }
+
+  .status-dot--red {
+    @apply bg-rose-500;
+    animation: none;
+  }
+
+  .status-dot--gray {
+    @apply bg-slate-300;
+    animation: none;
+  }
+
+  .status-dot--blue {
+    @apply bg-sky-500;
+    animation: none;
+  }
+
+  .status-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-[0.1em];
+  }
+
+  /* ---- Buttons / controls ---- */
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-gray-50 hover:text-slate-900;
+  }
+
+  .btn--primary {
+    @apply border-blue-600 bg-blue-600 text-white hover:border-blue-700 hover:bg-blue-700 hover:text-white;
+  }
+
+  .btn--ghost {
+    @apply border-transparent bg-transparent text-slate-500 shadow-none hover:bg-gray-100 hover:text-slate-800;
+  }
+
+  .input-command {
+    @apply w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100;
+  }
+
+  .table-command {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .table-command th {
+    @apply border-b border-gray-100 bg-gray-50 px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400;
+  }
+
+  .table-command td {
+    @apply border-b border-gray-100 px-3 py-2.5 text-[13px] text-slate-700;
+  }
+}
+
+/* ---- Telemetry / identifier micro-style ---- */
+.telemetry {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--color-slate-400, #64748b);
+}
+
+/* ---- Leaflet light-map skin ---- */
+.leaflet-container {
+  background-color: #eef2f7;
+  font-family: var(--font-sans);
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #94a3b8 !important;
+  font-size: 10px;
+}
+
+.leaflet-control-attribution a {
+  color: #64748b !important;
+}
+
+.leaflet-bar {
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+
+.leaflet-bar a {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: #f1f5f9 !important;
+  color: #2563eb !important;
+}
+
+.leaflet-control-zoom {
+  border-radius: 8px !important;
+}
+
+.leaflet-tooltip {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  color: #0f172a !important;
+  font-size: 11px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: #ffffff !important;
+}
+
+.leaflet-tooltip-top.warning-tooltip::before {
+  border-top-color: #ffffff;
+}
+
+/* ---- Camera / AI vision markers on the map ---- */
+.cam-marker {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #10b981;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--incident {
+  background-color: #e11d48;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.4), 0 2px 6px rgba(15, 23, 42, 0.25);
+  animation: cam-ping 1.5s ease-out infinite;
+}
+
+.cam-marker--amber {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--blue {
+  background-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--violet {
+  background-color: #8b5cf6;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--offline {
+  background-color: #cbd5e1;
+  box-shadow: none;
+}
+
+.cam-marker--selected {
+  transform: scale(1.45);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.4), 0 2px 8px rgba(15, 23, 42, 0.3);
+  transition: transform 0.15s ease;
+}
+
+@keyframes cam-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(225, 29, 72, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+}
+
+.status-dot-pulse {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* ---- AI vision frame (dark footage plate, realistic for CCTV) ---- */
+.vision-frame {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.28) 1px, transparent 1px),
+    radial-gradient(circle at 50% 42%, #233246 0%, #0f1a2e 55%, #0a1220 100%);
+  background-size: 46px 46px, 46px 46px, 100% 100%;
+}
+
+.vision-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 45%, rgba(148, 163, 184, 0.07) 50%, transparent 55%);
+  background-size: 100% 6px;
+  animation: cam-scan 3s linear infinite;
+}
+
+@keyframes cam-scan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 100%;
+  }
+}
+
+/* ---- Scrollbars ---- */
+.leaflet-control-container .leaflet-control {
+  font-family: var(--font-sans);
+}
