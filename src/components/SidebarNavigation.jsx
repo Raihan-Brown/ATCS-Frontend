@@ -1,11 +1,7 @@
-﻿import { useState } from 'react'
-import { ChevronsLeft, Radar } from 'lucide-react'
+﻿import { TrafficCone, ChevronsLeft } from 'lucide-react'
 import { NAV } from '../views/registry'
-import { ZONES } from '../data/mock'
 
 export default function SidebarNavigation({ active, onSelect, collapsed, onToggleCollapsed }) {
-  const [selZone, setSelZone] = useState('Sector 07')
-
   return (
     <aside
       className={[
@@ -14,13 +10,13 @@ export default function SidebarNavigation({ active, onSelect, collapsed, onToggl
       ].join(' ')}
     >
       <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-          <Radar className="h-5 w-5" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
+          <TrafficCone className="h-5 w-5" />
         </span>
         {!collapsed && (
           <span className="min-w-0">
-            <span className="block truncate text-sm font-bold tracking-tight text-slate-900">OMNI-INTEL</span>
-            <span className="block truncate font-mono text-[9px] uppercase tracking-[0.18em] text-slate-400">Urban Intelligence</span>
+            <span className="block truncate text-sm font-bold tracking-tight text-slate-900">ATCS DISHUB KBB</span>
+            <span className="block truncate font-mono text-[9px] uppercase tracking-[0.18em] text-slate-400">AI Traffic Monitoring</span>
           </span>
         )}
       </div>
@@ -54,35 +50,6 @@ export default function SidebarNavigation({ active, onSelect, collapsed, onToggl
             </ul>
           </div>
         ))}
-
-        {!collapsed && (
-          <div className="mb-1 mt-5">
-            <p className="nav-group-label mb-1">Sectors</p>
-            <ul className="space-y-0.5">
-              {ZONES.map((z) => {
-                const sel = selZone === z.name
-                return (
-                  <li key={z.name}>
-                    <button
-                      type="button"
-                      onClick={() => setSelZone(z.name)}
-                      className={
-                        'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ' +
-                        (sel ? 'bg-gray-100 font-semibold text-slate-800' : 'text-slate-500 hover:bg-gray-50 hover:text-slate-700')
-                      }
-                    >
-                      <span
-                        className={'h-1.5 w-1.5 shrink-0 rounded-full ' + (z.load === 'HIGH' ? 'bg-amber-500' : z.load === 'MEDIUM' ? 'bg-sky-400' : 'bg-emerald-500')}
-                      />
-                      <span className="flex-1 truncate text-left">{z.name}</span>
-                      <span className="font-mono text-[9px] tabular-nums text-slate-400">{z.cameras}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
       </nav>
 
       <div className="border-t border-gray-100 p-3">
