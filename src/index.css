@@ -263,6 +263,21 @@
   box-shadow: none;
 }
 
+.cam-marker--mod {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--heavy {
+  background-color: #e11d48;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.4), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.cam-marker--cong {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
 .cam-marker--selected {
   transform: scale(1.45);
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.4), 0 2px 8px rgba(15, 23, 42, 0.3);

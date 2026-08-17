@@ -1,72 +1,64 @@
 ﻿import {
-  BarChart3, Bell, CloudSun, Cpu, FileText, LayoutDashboard, Map, MonitorPlay,
-  Route, Settings, ShieldAlert, Sparkles, Users,
+  Camera, CreditCard, Cpu, FileText, LayoutDashboard, Map, MonitorPlay,
+  ScanLine, Settings, ShieldAlert, Users,
 } from 'lucide-react'
-import CommandCenter from './CommandCenter'
-import GISMapView from './GISMapView'
+import DashboardView from './DashboardView'
+import CameraMapView from './CameraMapView'
 import LiveView from './LiveView'
 import IncidentsView from './IncidentsView'
-import AnalyticsView from './AnalyticsView'
-import PredictionView from './PredictionView'
-import TrafficView from './TrafficView'
-import CrowdView from './CrowdView'
-import WeatherView from './WeatherView'
-import IoTView from './IoTView'
-import AlertsView from './AlertsView'
+import AnprView from './AnprView'
 import ReportsView from './ReportsView'
+import CamerasView from './CamerasView'
+import AIConfigView from './AIConfigView'
+import SubscriptionView from './SubscriptionView'
+import UsersView from './UsersView'
 import SettingsView from './SettingsView'
 
 export const NAV = [
   {
     label: 'Monitoring',
     items: [
-      { id: 'command', label: 'Command Center', icon: LayoutDashboard },
-      { id: 'gis', label: 'GIS Map', icon: Map },
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'map', label: 'Camera Map', icon: Map },
       { id: 'live', label: 'Live View', icon: MonitorPlay },
       { id: 'incidents', label: 'Incidents', icon: ShieldAlert },
+      { id: 'anpr', label: 'ANPR', icon: ScanLine },
     ],
   },
   {
-    label: 'Intelligence',
+    label: 'Reporting',
+    items: [{ id: 'reports', label: 'Reports & History', icon: FileText }],
+  },
+  {
+    label: 'Administration',
     items: [
-      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-      { id: 'prediction', label: 'AI Prediction', icon: Sparkles },
-      { id: 'traffic', label: 'Traffic', icon: Route },
-      { id: 'crowd', label: 'Crowd', icon: Users },
+      { id: 'cameras', label: 'Cameras', icon: Camera },
+      { id: 'ai-config', label: 'AI Configuration', icon: Cpu },
+      { id: 'subscription', label: 'Subscription', icon: CreditCard },
+      { id: 'users', label: 'Users & Access', icon: Users },
     ],
   },
   {
-    label: 'Environment & Infra',
-    items: [
-      { id: 'weather', label: 'Weather', icon: CloudSun },
-      { id: 'iot', label: 'IoT Devices', icon: Cpu },
-      { id: 'alerts', label: 'Alerts', icon: Bell },
-    ],
-  },
-  {
-    label: 'Governance',
-    items: [
-      { id: 'reports', label: 'Reports', icon: FileText },
-      { id: 'settings', label: 'Settings', icon: Settings },
-    ],
+    label: 'System',
+    items: [{ id: 'settings', label: 'Settings', icon: Settings }],
   },
 ]
 
 export const VIEWS = {
-  command: CommandCenter,
-  gis: GISMapView,
+  dashboard: DashboardView,
+  map: CameraMapView,
   live: LiveView,
   incidents: IncidentsView,
-  analytics: AnalyticsView,
-  prediction: PredictionView,
-  traffic: TrafficView,
-  crowd: CrowdView,
-  weather: WeatherView,
-  iot: IoTView,
-  alerts: AlertsView,
+  anpr: AnprView,
   reports: ReportsView,
+  cameras: CamerasView,
+  'ai-config': AIConfigView,
+  subscription: SubscriptionView,
+  users: UsersView,
   settings: SettingsView,
 }
+
+export const DEFAULT_VIEW = 'dashboard'
 
 export function findNavItem(id) {
   for (const group of NAV) {

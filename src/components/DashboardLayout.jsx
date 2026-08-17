@@ -1,16 +1,19 @@
 ﻿import { useState } from 'react'
 import SidebarNavigation from './SidebarNavigation'
 import TopHeader from './TopHeader'
-import { VIEWS } from '../views/registry'
+import { DEFAULT_VIEW, VIEWS } from '../views/registry'
 
 export default function DashboardLayout() {
-  const [active, setActive] = useState('command')
+  const [active, setActive] = useState(DEFAULT_VIEW)
+  const [navParam, setNavParam] = useState(null)
   const [collapsed, setCollapsed] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
-  const View = VIEWS[active] || VIEWS.command
+  const View = VIEWS[active] || VIEWS[DEFAULT_VIEW]
 
-  const navigate = (id) => {
+  const navigate = (id, param) => {
     setActive(id)
+    if (param) setNavParam(param)
+    else setNavParam(null)
     setNavOpen(false)
   }
 
@@ -40,8 +43,8 @@ export default function DashboardLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader activeId={active} onNavigate={navigate} onOpenNav={() => setNavOpen(true)} />
         <main className="min-h-0 flex-1 overflow-y-auto bg-slate-100">
-          <div className="mx-auto w-full max-w-[1600px] p-5">
-            <View onNavigate={navigate} />
+          <div className="mx-auto w-full max-w-[1760px] p-5">
+            <View onNavigate={navigate} navParam={navParam} />
           </div>
         </main>
       </div>

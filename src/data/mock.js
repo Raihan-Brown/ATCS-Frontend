@@ -1,349 +1,687 @@
 // =============================================================
-// OMNISCIENT URBAN INTELLIGENCE - operational mock data
+// ATCS DISHUB KBB - AI Traffic Monitoring mock data
+// Kabupaten Bandung Barat CCTV network - 58 camera points.
 // Every value is internally consistent so the UI tells one
-// coherent story about the live city.
+// coherent story about the traffic network. Incidents, alerts,
+// and ANPR records reference cameras by (roadId, segment name)
+// via the CAM helper so they can never drift out of sync with
+// the generated camera list.
 // =============================================================
 
-export const CITY = {
-  name: 'Bandung Metro',
-  district: 'Bandung Command District',
-  center: [-6.8168, 107.615],
-  zoom: 14,
+export const REGION = {
+  name: 'Kabupaten Bandung Barat',
+  short: 'DISHUB KBB',
+  province: 'Jawa Barat',
+  center: [-6.8345, 107.523],
+  zoom: 12,
+  cameraCount: 58,
 }
 
 export const SYSTEM = {
   status: 'ONLINE',
   aiEngine: 'OPERATIONAL',
-  cameraNetwork: '98.6%',
-  dataPipeline: 'HEALTHY',
-  gridSync: '00:04:12',
+  cameraNetwork: '93.1% ONLINE',
+  streamGateway: 'HEALTHY',
+  lastSync: '00:00:18',
 }
 
-export const ZONES = [
-  { name: 'Bandung Wetan', cameras: 312, load: 'HIGH' },
-  { name: 'Coblong', cameras: 286, load: 'MEDIUM' },
-  { name: 'Lembang', cameras: 203, load: 'LOW' },
-  { name: 'Bojongsoang', cameras: 184, load: 'MEDIUM' },
-  { name: 'Cibiru', cameras: 337, load: 'HIGH' },
+// ---------------- Districts (KBB) ----------------
+export const DISTRICTS = [
+  'Ngamprah',
+  'Padalarang',
+  'Batujajar',
+  'Cihampelas',
+  'Lembang',
+  'Parongpong',
+  'Cisarua',
+  'Cikalong Wetan',
+  'Cipatat',
+  'Cililin',
+  'Gununghalu',
+  'Saguling',
+  'Sindangkerta',
+  'Rongga',
+  'Cipeundeuy',
 ]
+
+// ---------------- Roads & camera placement ----------------
+// Each road is placed as a polyline between `from` and `to`; one
+// camera is created per segment so the whole network is coherent.
+export const ROADS = [
+  {
+    id: 'rd-padalarang',
+    name: 'Jl. Raya Padalarang',
+    district: 'Ngamprah',
+    from: [-6.8318, 107.5612],
+    to: [-6.8468, 107.4998],
+    segments: [
+      'Perbatasan Cimahi',
+      'Simpang Kol. Masturi',
+      'Simpang Ngamprah',
+      'Pasar Ngamprah',
+      'Simpang Cimareme',
+      'Terminal Padalarang',
+      'Simpang Tagogapu',
+      'Bunderan Padalarang',
+    ],
+  },
+  {
+    id: 'rd-cimareme',
+    name: 'Jl. Raya Cimareme',
+    district: 'Padalarang',
+    from: [-6.8439, 107.499],
+    to: [-6.8298, 107.457],
+    segments: ['Cimareme Barat', 'Cimareme I', 'Jembatan Cimareme', 'Cimareme II', 'Perempatan Cimareme'],
+  },
+  {
+    id: 'rd-ciburuy',
+    name: 'Jl. Raya Ciburuy',
+    district: 'Ngamprah',
+    from: [-6.7925, 107.506],
+    to: [-6.7705, 107.518],
+    segments: ['Simpang Ciburuy', 'Pasar Ciburuy', 'Ciburuy I', 'Lembur Kopo Ciburuy'],
+  },
+  {
+    id: 'rd-batujajar',
+    name: 'Jl. Raya Batujajar',
+    district: 'Batujajar',
+    from: [-6.8742, 107.547],
+    to: [-6.9055, 107.58],
+    segments: ['Simpang Batujajar', 'Pasar Batujajar', 'Simpang Cangkorah', 'Kantor Kec. Batujajar', 'Simpang Gadobangkong', 'Terminal Batujajar'],
+  },
+  {
+    id: 'rd-cihampelas',
+    name: 'Jl. Raya Cihampelas',
+    district: 'Cihampelas',
+    from: [-6.8535, 107.519],
+    to: [-6.844, 107.546],
+    segments: ['Simpang Cihampelas', 'Pasar Cihampelas', 'Cihampelas I', 'Perempatan Cihampelas'],
+  },
+  {
+    id: 'rd-lembang',
+    name: 'Jl. Raya Lembang',
+    district: 'Lembang',
+    from: [-6.831, 107.595],
+    to: [-6.7955, 107.652],
+    segments: ['Simpang Cibodas', 'Pasar Lembang', 'Simpang Lembang–Parongpong', 'Taman Hutan Raya', 'Simpang Jayagiri', 'Kahuripan'],
+  },
+  {
+    id: 'rd-parongpong',
+    name: 'Jl. Raya Parongpong',
+    district: 'Parongpong',
+    from: [-6.798, 107.566],
+    to: [-6.771, 107.585],
+    segments: ['Simpang Parongpong', 'Pasar Parongpong', 'Parongpong I', 'Kampung Jambu'],
+  },
+  {
+    id: 'rd-cisarua',
+    name: 'Jl. Raya Cisarua',
+    district: 'Cisarua',
+    from: [-6.768, 107.532],
+    to: [-6.751, 107.542],
+    segments: ['Simpang Cisarua', 'Pasar Cisarua'],
+  },
+  {
+    id: 'rd-cikalong',
+    name: 'Jl. Raya Cikalong Wetan',
+    district: 'Cikalong Wetan',
+    from: [-6.733, 107.456],
+    to: [-6.756, 107.472],
+    segments: ['Simpang Cikalong', 'Pasar Cikalong Wetan', 'Cikalong I'],
+  },
+  {
+    id: 'rd-cipatat',
+    name: 'Jl. Raya Cipatat–Rajamandala',
+    district: 'Cipatat',
+    from: [-6.8345, 107.405],
+    to: [-6.853, 107.442],
+    segments: ['Simpang Rajamandala', 'Pasar Cipatat', 'Simpang Cipatat', 'Jembatan Cipatat'],
+  },
+  {
+    id: 'rd-cililin',
+    name: 'Jl. Raya Cililin',
+    district: 'Cililin',
+    from: [-6.882, 107.434],
+    to: [-6.916, 107.462],
+    segments: ['Simpang Cililin', 'Pasar Cililin', 'Cililin I'],
+  },
+  {
+    id: 'rd-gununghalu',
+    name: 'Jl. Raya Gununghalu',
+    district: 'Gununghalu',
+    from: [-6.937, 107.482],
+    to: [-6.972, 107.502],
+    segments: ['Simpang Gununghalu', 'Pasar Gununghalu', 'Gununghalu I'],
+  },
+  {
+    id: 'rd-saguling',
+    name: 'Jl. Raya Saguling',
+    district: 'Saguling',
+    from: [-6.856, 107.496],
+    to: [-6.876, 107.514],
+    segments: ['Simpang Saguling', 'Akses Waduk Saguling'],
+  },
+  {
+    id: 'rd-sindangkerta',
+    name: 'Jl. Raya Sindangkerta',
+    district: 'Sindangkerta',
+    from: [-6.92, 107.427],
+    to: [-6.941, 107.447],
+    segments: ['Simpang Sindangkerta', 'Pasar Sindangkerta'],
+  },
+  {
+    id: 'rd-rongga',
+    name: 'Jl. Raya Rongga',
+    district: 'Rongga',
+    from: [-6.858, 107.479],
+    to: [-6.871, 107.49],
+    segments: ['Simpang Rongga'],
+  },
+  {
+    id: 'rd-cipendeuy',
+    name: 'Jl. Raya Cipeundeuy',
+    district: 'Cipeundeuy',
+    from: [-6.831, 107.521],
+    to: [-6.845, 107.536],
+    segments: ['Simpang Cipeundeuy'],
+  },
+]
+
+// ---------------- AI module / tier model ----------------
+// BASIC  => Live Streaming, Vehicle Detection, Vehicle Counting
+// PRO    => Basic + Average Speed, Congestion + Alert
+// ENTERPRISE => Pro + Wrong-Way, Accident Detection, ANPR
+export const TIER_RANK = { basic: 1, pro: 2, enterprise: 3 }
+
+export const AI_MODULES = [
+  { id: 'detection', name: 'Vehicle Detection', desc: 'Deteksi & klasifikasi kendaraan', tier: 'basic', icon: 'Scan' },
+  { id: 'counting', name: 'Vehicle Counting', desc: 'Penghitungan IN / OUT per jalur', tier: 'basic', icon: 'Count' },
+  { id: 'speed', name: 'Speed Estimation', desc: 'Estimasi kecepatan rata-rata', tier: 'pro', icon: 'Speed' },
+  { id: 'congestion', name: 'Congestion', desc: 'Index kemacetan + alert', tier: 'pro', icon: 'Cong' },
+  { id: 'wrongWay', name: 'Wrong-Way Detection', desc: 'Deteksi kendaraan melawan arus', tier: 'enterprise', icon: 'Wrong' },
+  { id: 'incident', name: 'Incident Detection', desc: 'Deteksi kecelakaan / kendaraan berhenti', tier: 'enterprise', icon: 'Incident' },
+  { id: 'anpr', name: 'ANPR', desc: 'Pengenalan plat nomor kendaraan', tier: 'enterprise', icon: 'Anpr' },
+]
+
+export const SUBSCRIPTION_TIERS = [
+  {
+    id: 'basic',
+    name: 'BASIC',
+    price: 'Rp 1,5 jt',
+    period: '/kam·bin',
+    desc: 'Live streaming + deteksi dasar',
+    features: ['Live Streaming', 'Vehicle Detection', 'Vehicle Counting'],
+    tone: 'slate',
+  },
+  {
+    id: 'pro',
+    name: 'PRO',
+    price: 'Rp 3,5 jt',
+    period: '/kam·bin',
+    desc: 'Pemantauan lalu lintas aktif',
+    recommended: true,
+    features: ['Live Streaming', 'Vehicle Detection', 'Vehicle Counting', 'Average Speed', 'Congestion + Alert'],
+    tone: 'sky',
+  },
+  {
+    id: 'enterprise',
+    name: 'ENTERPRISE',
+    price: 'Custom',
+    period: '',
+    desc: 'AI penuh + penegakan hukum',
+    features: ['Semua fitur PRO', 'Wrong-Way Detection', 'Accident Detection', 'ANPR'],
+    tone: 'violet',
+  },
+]
+
+export function modulesForTier(tier) {
+  const rank = TIER_RANK[tier] || TIER_RANK.basic
+  return Object.fromEntries(AI_MODULES.map((m) => [m.id, TIER_RANK[m.tier] <= rank]))
+}
+
+// ---------------- Cameras (58 points) ----------------
+const jitter = (n, spread) => ((n * 7919) % 1000 / 1000 - 0.5) * spread
+
+const CAMERA_BRANDS = ['Hikvision DS-2CD2686G2-I', 'Dahua IPC-HFW5242E', 'Uniview IPC3625SB']
+const CAL_DATES = ['10 Agu 2026', '12 Agu 2026', '14 Agu 2026']
+
+function buildCameras() {
+  const out = []
+  let idx = 0
+  ROADS.forEach((road) => {
+    road.segments.forEach((seg, si) => {
+      const t = road.segments.length === 1 ? 0 : si / (road.segments.length - 1)
+      const lat = road.from[0] + (road.to[0] - road.from[0]) * t + jitter(si + idx, 0.0016)
+      const lng = road.from[1] + (road.to[1] - road.from[1]) * t + jitter(si + idx + 3, 0.0016)
+      const num = idx + 1
+      const id = 'KBB-' + String(num).padStart(2, '0')
+      const tier = ['basic', 'pro', 'enterprise'][num % 3]
+      const offline = [12, 24, 35, 48].includes(num)
+      let congestion = 'smooth'
+      if ([3, 6, 11, 18, 26, 33].includes(num)) congestion = 'heavy'
+      else if (num % 4 === 0) congestion = 'moderate'
+      const modules = modulesForTier(tier)
+      const districtNo = DISTRICTS.indexOf(road.district) + 1
+      out.push({
+        id,
+        name: seg,
+        roadId: road.id,
+        road: road.name,
+        district: road.district,
+        location: road.name,
+        coords: [lat, lng],
+        status: offline ? 'offline' : 'online',
+        fps: offline ? 0 : num % 2 === 0 ? 30 : 25,
+        tier,
+        congestion,
+        activeModules: AI_MODULES.filter((m) => modules[m.id]).length,
+        modules,
+        direction: 'Dua arah',
+        countingLine: { position: 58, laneIn: 2, laneOut: 2 },
+        updated: 'baru saja',
+        streamUrl: 'rtsp://cctv.dishub-kbb.go.id/live/' + id.toLowerCase(),
+        snapshot: 'https://cctv.dishub-kbb.go.id/snapshot/' + id.toLowerCase() + '.jpg',
+        brand: CAMERA_BRANDS[num % CAMERA_BRANDS.length],
+        ip: '10.8.' + districtNo + '.' + (100 + num),
+        vmsId: 'VMS-KBB-' + num,
+        uptimeSec: offline ? 0 : 86400 * (2 + (num % 9)),
+        lastCalibration: CAL_DATES[num % CAL_DATES.length],
+      })
+      idx++
+    })
+  })
+  return out
+}
+
+export const CAMERAS = buildCameras()
 
 export const CAMERA_TOTALS = {
-  total: 1322,
-  online: 1304,
-  offline: 18,
-  pct: 98.6,
+  total: CAMERAS.length,
+  online: CAMERAS.filter((c) => c.status === 'online').length,
+  offline: CAMERAS.filter((c) => c.status === 'offline').length,
+  pct: Math.round((CAMERAS.filter((c) => c.status === 'online').length / CAMERAS.length) * 1000) / 10,
+  byTier: {
+    basic: CAMERAS.filter((c) => c.tier === 'basic').length,
+    pro: CAMERAS.filter((c) => c.tier === 'pro').length,
+    enterprise: CAMERAS.filter((c) => c.tier === 'enterprise').length,
+  },
 }
 
-export const STATUS_SUMMARY = [
-  { id: 'cameras', label: 'Total Cameras', value: '1,322', sub: '98.6% ONLINE', tone: 'slate' },
-  { id: 'incidents', label: 'Active Incidents', value: '3', sub: '1 CRITICAL', tone: 'rose' },
-  { id: 'congestion', label: 'Congestion Index', value: '2.35', sub: 'MODERATE', tone: 'amber' },
-  { id: 'crowd', label: 'Crowd Level', value: 'MODERATE', sub: 'Alun-Alun: 3,204', tone: 'amber' },
-  { id: 'weather', label: 'Weather', value: '28°C', sub: 'Partly Cloudy', tone: 'sky' },
-  { id: 'air', label: 'Air Quality PM2.5', value: '38', sub: 'MODERATE µm/m³', tone: 'amber' },
-  { id: 'speed', label: 'Avg Speed', value: '42 km/h', sub: 'VOLUME 12,450', tone: 'emerald' },
-]
+export const CAMERA_POINTS = CAMERAS.map((c) => ({
+  id: c.id,
+  kind: 'camera',
+  label: c.id + ' · ' + c.name,
+  sub: c.road,
+  coords: c.coords,
+  offline: c.status === 'offline',
+  congestion: c.congestion,
+  cameraId: c.id,
+}))
 
-// ---------------- Cameras & feeds ----------------
-export const CAMERAS = [
-  { id: 'CAM-0001', name: 'Sudirman Intersection', zone: 'Bandung Wetan', location: 'Jl. Jend. Sudirman', status: 'online', fps: 60 },
-  { id: 'CAM-0002', name: 'Asia Afrika Gate', zone: 'Bandung Wetan', location: 'Jl. Asia Afrika', status: 'online', fps: 60 },
-  { id: 'CAM-0003', name: 'Orchard Corner', zone: 'Cibiru', location: 'Jl. Cibiru Raya', status: 'online', fps: 24 },
-  { id: 'CAM-0004', name: 'Dago Highline', zone: 'Coblong', location: 'Jl. Ir. H. Juanda (Dago)', status: 'online', fps: 60 },
-  { id: 'CAM-0005', name: 'Arch Gate Park', zone: 'Lembang', location: 'Jl. Raya Lembang', status: 'online', fps: 60 },
-  { id: 'CAM-0006', name: 'Soekarno-Hatta South', zone: 'Bojongsoang', location: 'Jl. Soekarno-Hatta', status: 'online', fps: 24 },
-  { id: 'CAM-0007', name: 'Gatot Subroto Axis', zone: 'Cibiru', location: 'Jl. Gatot Subroto', status: 'online', fps: 60 },
-  { id: 'CAM-0008', name: 'Pasteur Link', zone: 'Coblong', location: 'Jl. Dr. Djunjunan (Pasteur)', status: 'online', fps: 60 },
-  { id: 'CAM-0009', name: 'Buah Batu Gate', zone: 'Bojongsoang', location: 'Jl. Buah Batu', status: 'online', fps: 60 },
-  { id: 'CAM-0010', name: 'Alun-Alun Square', zone: 'Bandung Wetan', location: 'Alun-Alun Bandung', status: 'online', fps: 60 },
-  { id: 'CAM-0011', name: 'Ridge Crest', zone: 'Lembang', location: 'Jl. Tangkuban Perahu', status: 'offline', fps: 0 },
-  { id: 'CAM-0012', name: 'A.H. Nasution Elder', zone: 'Cibiru', location: 'Jl. A.H. Nasution', status: 'online', fps: 60 },
-]
+export const CAMERA_MAP = Object.fromEntries(CAMERAS.map((c) => [c.id, c]))
 
-export const FEEDS = [
-  { id: 'CAM-0001', location: 'Sudirman Intersection', ai: 'AI Tracking: Active', fps: 60, incident: false },
-  { id: 'CAM-0002', location: 'Asia Afrika Gate', ai: 'AI Tracking: Active', fps: 60, incident: false },
-  { id: 'CAM-0003', location: 'Orchard Corner', ai: 'AI Tracking: Anomaly Detected', fps: 24, incident: true },
-  { id: 'CAM-0004', location: 'Dago Highline', ai: 'AI Tracking: Active', fps: 60, incident: false },
-  { id: 'CAM-0005', location: 'Pasteur Link', ai: 'AI Tracking: Active', fps: 60, incident: false },
-  { id: 'CAM-0006', location: 'Ridge Crest', ai: 'No Connection', fps: 0, incident: false, offline: true },
-]
+// Reference helper: resolve a camera by (roadId, segment name) so
+// derived records below can never point at the wrong camera.
+const CAM = (roadId, seg) => CAMERAS.find((c) => c.roadId === roadId && c.name === seg)
+const camId = (roadId, seg) => (CAM(roadId, seg) || CAMERAS[0]).id
+const camCoord = (roadId, seg) => (CAM(roadId, seg) || CAMERAS[0]).coords
 
-// Vision overlays per camera live view: %-based bounding boxes + tracking IDs
+// ---------------- Vision AI overlays (%-based boxes per camera) ----------------
 export const VISION_OVERLAYS = {
-  'CAM-0001': [
-    { type: 'vehicle', label: 'Sedan · ID V-4821', x: 8, y: 26, w: 26, h: 16, conf: 0.96, tone: 'sky' },
-    { type: 'vehicle', label: 'Bus · ID V-1143', x: 40, y: 38, w: 30, h: 18, conf: 0.91, tone: 'sky' },
-    { type: 'person', label: 'Pedestrian · P-0261', x: 66, y: 22, w: 7, h: 20, conf: 0.88, tone: 'emerald' },
-    { type: 'bike', label: 'Moto · M-7305', x: 76, y: 44, w: 9, h: 12, conf: 0.93, tone: 'violet' },
+  'KBB-03': [
+    { type: 'car', label: 'Mobil · D 4821 WG', x: 8, y: 26, w: 24, h: 16, conf: 0.96 },
+    { type: 'motorcycle', label: 'Motor · D 7305 NM', x: 40, y: 42, w: 9, h: 13, conf: 0.93 },
+    { type: 'truck', label: 'Truk · B 9143 TJ', x: 52, y: 34, w: 28, h: 20, conf: 0.91 },
+    { type: 'car', label: 'Mobil · D 1190 RK', x: 76, y: 30, w: 20, h: 14, conf: 0.88 },
   ],
-  'CAM-0003': [
-    { type: 'vehicle', label: 'Van · ID V-2290', x: 14, y: 30, w: 30, h: 20, conf: 0.97, tone: 'rose' },
-    { type: 'vehicle', label: 'Sedan · ID V-3318', x: 50, y: 36, w: 26, h: 17, conf: 0.94, tone: 'rose' },
-    { type: 'person', label: 'Person · P-1142', x: 60, y: 20, w: 7, h: 22, conf: 0.9, tone: 'rose' },
+  'KBB-06': [
+    { type: 'bus', label: 'Bus · B 5510 BKA', x: 12, y: 34, w: 30, h: 19, conf: 0.95 },
+    { type: 'car', label: 'Mobil · D 9081 YT', x: 46, y: 40, w: 22, h: 15, conf: 0.9 },
+    { type: 'motorcycle', label: 'Motor · D 1187 AP', x: 72, y: 46, w: 9, h: 12, conf: 0.92 },
   ],
-  'CAM-0004': [
-    { type: 'person', label: 'Person · P-0317', x: 10, y: 18, w: 6, h: 20, conf: 0.95, tone: 'emerald' },
-    { type: 'person', label: 'Person · P-0318', x: 22, y: 20, w: 6, h: 19, conf: 0.92, tone: 'emerald' },
-    { type: 'person', label: 'Person · P-1012', x: 34, y: 16, w: 6, h: 22, conf: 0.9, tone: 'emerald' },
-    { type: 'bike', label: 'Moto · M-2201', x: 58, y: 34, w: 9, h: 13, conf: 0.93, tone: 'violet' },
+  'KBB-18': [
+    { type: 'car', label: 'Mobil · D 7713 MH', x: 20, y: 30, w: 24, h: 16, conf: 0.94 },
+    { type: 'motorcycle', label: 'Motor · D 6042 QZ', x: 55, y: 42, w: 9, h: 12, conf: 0.92 },
+    { type: 'car', label: 'Mobil · D 5541 EC', x: 70, y: 32, w: 20, h: 15, conf: 0.87 },
   ],
-  'CAM-0002': [
-    { type: 'vehicle', label: 'Truck · ID V-9081', x: 12, y: 28, w: 32, h: 20, conf: 0.95, tone: 'sky' },
-    { type: 'vehicle', label: 'Sedan · ID V-5520', x: 46, y: 40, w: 24, h: 15, conf: 0.9, tone: 'sky' },
-    { type: 'bike', label: 'Moto · M-1187', x: 72, y: 46, w: 9, h: 12, conf: 0.91, tone: 'violet' },
+  'KBB-24': [
+    { type: 'truck', label: 'Truk · B 9290 YT', x: 14, y: 30, w: 30, h: 20, conf: 0.97 },
+    { type: 'motorcycle', label: 'Motor · D 3318 KM', x: 50, y: 46, w: 9, h: 12, conf: 0.9 },
   ],
-  'CAM-0005': [
-    { type: 'vehicle', label: 'Sedan · ID V-7713', x: 20, y: 30, w: 26, h: 16, conf: 0.94, tone: 'sky' },
-    { type: 'bike', label: 'Moto · M-6042', x: 55, y: 42, w: 9, h: 12, conf: 0.92, tone: 'violet' },
+  'KBB-26': [
+    { type: 'car', label: 'Mobil · D 6177 LO', x: 24, y: 32, w: 26, h: 16, conf: 0.95 },
+    { type: 'bus', label: 'Bus · B 9023 BD', x: 58, y: 36, w: 28, h: 17, conf: 0.93 },
   ],
-  'CAM-0010': [
-    { type: 'person', label: 'Person · P-0001', x: 8, y: 20, w: 6, h: 20, conf: 0.97, tone: 'emerald' },
-    { type: 'person', label: 'Person · P-0004', x: 20, y: 22, w: 6, h: 20, conf: 0.96, tone: 'emerald' },
-    { type: 'person', label: 'Person · P-0007', x: 44, y: 18, w: 6, h: 22, conf: 0.95, tone: 'emerald' },
-    { type: 'person', label: 'Cluster · 12 P', x: 60, y: 30, w: 24, h: 22, conf: 0.89, tone: 'amber' },
+  'KBB-33': [
+    { type: 'motorcycle', label: 'Motor · D 2201 PX', x: 12, y: 44, w: 9, h: 12, conf: 0.93 },
+    { type: 'car', label: 'Mobil · D 4488 JJ', x: 34, y: 30, w: 24, h: 16, conf: 0.91 },
+    { type: 'car', label: 'Mobil · D 7310 SA', x: 62, y: 36, w: 22, h: 15, conf: 0.89 },
+    { type: 'motorcycle', label: 'Motor · D 3319 ND', x: 82, y: 46, w: 8, h: 11, conf: 0.86 },
   ],
 }
 
-// ---------------- Incidents ----------------
+// ---------------- Incidents (traffic-focused, camera-linked) ----------------
 export const INCIDENTS = [
   {
-    id: 'INC-2201', type: 'Multi-Vehicle Collision', severity: 'CRITICAL',
-    location: 'Sudirman Intersection', zone: 'Bandung Wetan', coords: [-6.8301, 107.612],
-    time: '14:38:12', source: 'AI Vision · CAM-0001', status: 'RESPONDING',
-    confidence: 0.97, lanes: '2 lanes blocked', unit: 'Rescue Unit RU-4 · Traffic Unit T-2',
-    description: 'Three-vehicle collision detected northbound. Two vehicles disabled, debris across the carriageway.',
-    recommendedAction: 'Clear fast lane first, reroute traffic via Asia Afrika, dispatch towing to clearance point.',
+    id: 'INC-2603',
+    type: 'Kecelakaan',
+    category: 'accident',
+    severity: 'CRITICAL',
+    location: 'Simpang Cibodas',
+    cameraId: camId('rd-lembang', 'Simpang Cibodas'),
+    district: 'Lembang',
+    coords: camCoord('rd-lembang', 'Simpang Cibodas'),
+    time: '17:42:10',
+    source: 'AI Vision · ' + camId('rd-lembang', 'Simpang Cibodas'),
+    status: 'RESPONDING',
+    confidence: 0.94,
+    lanes: '1 lajur terblokir',
+    description: 'Tabrakan dua mobil terdeteksi di jalur menuju Pasar Lembang. Kendaraan berhenti di badan jalan, antrean mulai terbentuk.',
+    snapshot: true,
   },
   {
-    id: 'INC-2198', type: 'Fire & Smoke', severity: 'HIGH',
-    location: 'Orchard Corner', zone: 'Cibiru', coords: [-6.8072, 107.6281],
-    time: '13:12:47', source: 'AI Vision · CAM-0003', status: 'INVESTIGATING',
-    confidence: 0.92, lanes: 'Adjacent parking area', unit: 'Fire Brigade FB-2',
-    description: 'Smoke plume detected behind retail block. Fire growth model estimates 6-minute window before spread.',
-    recommendedAction: 'Pre-position fire brigade at north access. Monitor thermal scan every 60 seconds.',
+    id: 'INC-2602',
+    type: 'Kemacetan',
+    category: 'congestion',
+    severity: 'HIGH',
+    location: 'Simpang Ngamprah',
+    cameraId: camId('rd-padalarang', 'Simpang Ngamprah'),
+    district: 'Ngamprah',
+    coords: camCoord('rd-padalarang', 'Simpang Ngamprah'),
+    time: '17:15:33',
+    source: 'AI Vision · ' + camId('rd-padalarang', 'Simpang Ngamprah'),
+    status: 'RESPONDING',
+    confidence: 0.91,
+    lanes: 'Antrean ± 420 m arah Padalarang',
+    description: 'Volume lalu lintas padat menjelang jam pulang kerja. Kecepatan rata-rata turun ke 18 km/h.',
+    snapshot: true,
   },
   {
-    id: 'INC-2174', type: 'Traffic Congestion', severity: 'MEDIUM',
-    location: 'Soekarno-Hatta South', zone: 'Bojongsoang', coords: [-6.9475, 107.61],
-    time: '14:02:09', source: 'Traffic Intelligence', status: 'DETECTED',
-    confidence: 0.88, lanes: 'Congestion building toward interchange', unit: 'Signal Control SC-7',
-    description: 'Queue length 480 m and growing 4%/min. Corridor LOS degrading from C to D.',
-    recommendedAction: 'Extend southbound green time by 12 seconds. Enable adaptive corridor sync.',
+    id: 'INC-2601',
+    type: 'Melawan Arus',
+    category: 'wrongway',
+    severity: 'HIGH',
+    location: 'Simpang Batujajar',
+    cameraId: camId('rd-batujajar', 'Simpang Batujajar'),
+    district: 'Batujajar',
+    coords: camCoord('rd-batujajar', 'Simpang Batujajar'),
+    time: '16:58:47',
+    source: 'AI Vision · ' + camId('rd-batujajar', 'Simpang Batujajar'),
+    status: 'DETECTED',
+    confidence: 0.88,
+    lanes: 'Lajur selatan arah Cimahi',
+    description: 'Kendaraan roda dua terdeteksi melawan arus di lajur utama. Platform mencatat trajektori selama 14 detik.',
+    snapshot: true,
   },
   {
-    id: 'INC-2161', type: 'Crowd Surge', severity: 'LOW',
-    location: 'Alun-Alun Square', zone: 'Bandung Wetan', coords: [-6.9214, 107.6066],
-    time: '11:40:33', source: 'AI Vision · CAM-0010', status: 'INVESTIGATING',
-    confidence: 0.84, lanes: 'Open plaza', unit: 'Public Safety PS-1',
-    description: 'Density above alert threshold near stage area. No mobility constraint detected yet.',
-    recommendedAction: 'Monitor re-identification counts. Enable crowd-flow prediction for next 30 minutes.',
+    id: 'INC-2598',
+    type: 'Kemacetan',
+    category: 'congestion',
+    severity: 'MEDIUM',
+    location: 'Cimareme I',
+    cameraId: camId('rd-cimareme', 'Cimareme I'),
+    district: 'Padalarang',
+    coords: camCoord('rd-cimareme', 'Cimareme I'),
+    time: '16:21:19',
+    source: 'AI Vision · ' + camId('rd-cimareme', 'Cimareme I'),
+    status: 'INVESTIGATING',
+    confidence: 0.87,
+    lanes: 'Kecepatan 12–18 km/h',
+    description: 'Padat pada akses kawasan industri. Index kemacetan naik dari 2.1 ke 2.8 dalam 30 menit.',
+    snapshot: false,
+  },
+  {
+    id: 'INC-2593',
+    type: 'Kecelakaan',
+    category: 'accident',
+    severity: 'HIGH',
+    location: 'Jembatan Cipatat',
+    cameraId: camId('rd-cipatat', 'Jembatan Cipatat'),
+    district: 'Cipatat',
+    coords: camCoord('rd-cipatat', 'Jembatan Cipatat'),
+    time: '15:44:02',
+    source: 'AI Vision · ' + camId('rd-cipatat', 'Jembatan Cipatat'),
+    status: 'INVESTIGATING',
+    confidence: 0.92,
+    lanes: '1 lajur terganggu',
+    description: 'Truk berhenti mendadak di jembatan. Kendaraan di belakang mengecilkan kecepatan, terdeteksi indikasi kecelakaan ringan.',
+    snapshot: true,
+  },
+  {
+    id: 'INC-2590',
+    type: 'Melawan Arus',
+    category: 'wrongway',
+    severity: 'MEDIUM',
+    location: 'Pasar Cikalong Wetan',
+    cameraId: camId('rd-cikalong', 'Pasar Cikalong Wetan'),
+    district: 'Cikalong Wetan',
+    coords: camCoord('rd-cikalong', 'Pasar Cikalong Wetan'),
+    time: '14:12:51',
+    source: 'AI Vision · ' + camId('rd-cikalong', 'Pasar Cikalong Wetan'),
+    status: 'DETECTED',
+    confidence: 0.84,
+    lanes: 'Akses pasar',
+    description: 'Sepeda motor masuk dari arah berlawanan dekat pintu Pasar Cikalong.',
+    snapshot: false,
   },
 ]
 
 export const INCIDENT_WORKFLOW = ['DETECTED', 'INVESTIGATING', 'RESPONDING', 'RESOLVED']
-
 export const SEVERITY = { CRITICAL: 'rose', HIGH: 'amber', MEDIUM: 'amber', LOW: 'slate' }
 
-// ---------------- Traffic ----------------
-export const TRAFFIC_CORRIDORS = [
-  { name: 'Sudirman', ci: 2.35, los: 'D', speed: 38, density: 92, queue: 480, delay: 340, travel: 11.4, count: 3410, tone: 'amber' },
-  { name: 'Asia Afrika', ci: 1.8, los: 'C', speed: 44, density: 71, queue: 260, delay: 210, travel: 8.6, count: 2980, tone: 'amber' },
-  { name: 'Dago (Juanda)', ci: 1.1, los: 'B', speed: 52, density: 48, queue: 120, delay: 120, travel: 7.2, count: 2310, tone: 'emerald' },
-  { name: 'Buah Batu', ci: 2.1, los: 'D', speed: 40, density: 84, queue: 360, delay: 290, travel: 9.8, count: 3120, tone: 'amber' },
-  { name: 'Gatot Subroto', ci: 0.9, los: 'B', speed: 55, density: 42, queue: 90, delay: 95, travel: 6.4, count: 1980, tone: 'emerald' },
-  { name: 'Pasteur', ci: 0.6, los: 'A', speed: 61, density: 30, queue: 40, delay: 55, travel: 5.1, count: 1650, tone: 'emerald' },
-  { name: 'Soekarno-Hatta', ci: 2.7, los: 'E', speed: 32, density: 108, queue: 640, delay: 430, travel: 14.2, count: 4020, tone: 'rose' },
+export const INCIDENT_POINTS = INCIDENTS.map((i) => ({
+  id: i.id,
+  kind: 'incident',
+  label: i.type,
+  sub: i.cameraId + ' · ' + i.location,
+  coords: i.coords,
+  cameraId: i.cameraId,
+}))
+
+export const ALERTS = [
+  { id: 'ALT-8311', type: 'HIGH', message: 'Kemacetan terdeteksi di Simpang Ngamprah (KBB-03) — antrean 420 m.', time: '17:15', read: false },
+  { id: 'ALT-8310', type: 'CRITICAL', message: 'Kecelakaan di Simpang Cibodas (KBB-28) — 1 lajur terblokir.', time: '17:42', read: false },
+  { id: 'ALT-8309', type: 'HIGH', message: 'Kendaraan melawan arus di Simpang Batujajar (KBB-18).', time: '16:58', read: false },
+  { id: 'ALT-8308', type: 'SYSTEM', message: 'KBB-24 (Simpang Cihampelas) offline 1j 12m — tiket perawatan dibuka.', time: '16:02', read: false },
+  { id: 'ALT-8307', type: 'MEDIUM', message: 'Kemacetan naik ke index 2.8 di Cimareme I (KBB-10).', time: '16:21', read: false },
+  { id: 'ALT-8306', type: 'SYSTEM', message: 'KBB-57 (Simpang Rongga) kembali online setelah pemeliharaan.', time: '15:48', read: true },
 ]
 
+// ---------------- Traffic analytics ----------------
 export const TRAFFIC_SERIES = [
-  { time: '06:00', car: 480, motorcycle: 920, truck: 120, ci: 0.9 },
-  { time: '07:00', car: 720, motorcycle: 1180, truck: 150, ci: 1.3 },
-  { time: '08:00', car: 1040, motorcycle: 1420, truck: 210, ci: 2.4 },
-  { time: '09:00', car: 880, motorcycle: 1210, truck: 180, ci: 1.9 },
-  { time: '10:00', car: 610, motorcycle: 980, truck: 140, ci: 1.4 },
-  { time: '11:00', car: 550, motorcycle: 920, truck: 130, ci: 1.2 },
-  { time: '12:00', car: 640, motorcycle: 1050, truck: 150, ci: 1.3 },
-  { time: '13:00', car: 590, motorcycle: 950, truck: 145, ci: 1.2 },
-  { time: '14:00', car: 710, motorcycle: 1080, truck: 160, ci: 1.5 },
-  { time: '15:00', car: 890, motorcycle: 1230, truck: 180, ci: 1.9 },
-  { time: '16:00', car: 1120, motorcycle: 1440, truck: 220, ci: 2.5 },
-  { time: '17:00', car: 1310, motorcycle: 1620, truck: 250, ci: 3.1 },
-  { time: '18:00', car: 990, motorcycle: 1280, truck: 210, ci: 2.6 },
+  { time: '00:00', car: 120, motorcycle: 180, truck: 40, bus: 14, speed: 46, ci: 0.4 },
+  { time: '02:00', car: 70, motorcycle: 110, truck: 32, bus: 8, speed: 48, ci: 0.3 },
+  { time: '04:00', car: 90, motorcycle: 140, truck: 55, bus: 10, speed: 46, ci: 0.4 },
+  { time: '06:00', car: 420, motorcycle: 760, truck: 120, bus: 40, speed: 41, ci: 1.2 },
+  { time: '07:00', car: 780, motorcycle: 1240, truck: 190, bus: 72, speed: 33, ci: 2.4 },
+  { time: '08:00', car: 940, motorcycle: 1380, truck: 210, bus: 80, speed: 29, ci: 2.9 },
+  { time: '09:00', car: 720, motorcycle: 1060, truck: 170, bus: 62, speed: 36, ci: 2.1 },
+  { time: '10:00', car: 510, motorcycle: 820, truck: 120, bus: 44, speed: 41, ci: 1.4 },
+  { time: '11:00', car: 460, motorcycle: 780, truck: 105, bus: 40, speed: 43, ci: 1.2 },
+  { time: '12:00', car: 540, motorcycle: 860, truck: 115, bus: 46, speed: 42, ci: 1.3 },
+  { time: '13:00', car: 490, motorcycle: 800, truck: 120, bus: 42, speed: 42, ci: 1.3 },
+  { time: '14:00', car: 560, motorcycle: 920, truck: 130, bus: 48, speed: 40, ci: 1.5 },
+  { time: '15:00', car: 720, motorcycle: 1080, truck: 150, bus: 60, speed: 36, ci: 2.0 },
+  { time: '16:00', car: 900, motorcycle: 1260, truck: 170, bus: 74, speed: 31, ci: 2.6 },
+  { time: '17:00', car: 1080, motorcycle: 1500, truck: 190, bus: 90, speed: 26, ci: 3.2 },
+  { time: '18:00', car: 920, motorcycle: 1280, truck: 170, bus: 78, speed: 30, ci: 2.7 },
+  { time: '19:00', car: 560, motorcycle: 820, truck: 90, bus: 44, speed: 40, ci: 1.6 },
+  { time: '20:00', car: 350, motorcycle: 540, truck: 60, bus: 28, speed: 44, ci: 1.0 },
+  { time: '22:00', car: 180, motorcycle: 260, truck: 40, bus: 14, speed: 47, ci: 0.6 },
 ]
+
+export const ROAD_SUMMARY = ROADS.map((road) => {
+  const cams = CAMERAS.filter((c) => c.roadId === road.id)
+  const online = cams.filter((c) => c.status === 'online')
+  const heavy = cams.some((c) => c.congestion === 'heavy')
+  const mod = cams.some((c) => c.congestion === 'moderate')
+  const congestion = heavy ? 'heavy' : mod ? 'moderate' : 'smooth'
+  return {
+    road: road.name,
+    district: road.district,
+    cameras: cams.length,
+    online: online.length,
+    congestion,
+    avgSpeed: congestion === 'heavy' ? 22 : congestion === 'moderate' ? 34 : 46,
+    volume: online.length * (congestion === 'heavy' ? 2400 : congestion === 'moderate' ? 1700 : 1100),
+  }
+})
 
 export const VEHICLE_STATS = {
   volumeToday: 84210,
-  avgSpeed: 42,
-  classification: [
-    { name: 'Motorcycle', value: 45, tone: '#8b5cf6' },
-    { name: 'Car', value: 38, tone: '#2563eb' },
-    { name: 'Truck', value: 7, tone: '#0ea5e9' },
-    { name: 'Bus', value: 4, tone: '#10b981' },
-    { name: 'Other', value: 6, tone: '#94a3b8' },
-  ],
+  avgSpeed: 36,
+  congestionIndex: 2.1,
   peak: '17:00',
-  violationToday: 214,
-}
-
-export const SYSTEM_HEALTH = [
-  { label: 'Networking Stability', value: 99.1, unit: '%', status: 'green' },
-  { label: 'AI Server · Inference', value: 62, unit: '% GPU', status: 'amber' },
-  { label: 'CPU Load · Analytics', value: 44, unit: '%', status: 'green' },
-  { label: 'Data Pipeline', value: 100, unit: '% HEALTHY', status: 'green' },
-  { label: 'Model Latency · YOLOv8', value: 23, unit: 'ms', status: 'green' },
-  { label: 'Re-index Queue', value: 12, unit: 'jobs', status: 'amber' },
-]
-
-// ---------------- Crowd ----------------
-export const CROWD_ZONES = [
-  { name: 'Alun-Alun Bandung', density: 72, level: 'HIGH', people: 3204, loitering: 4, reid: 112 },
-  { name: 'Cihampelas Walk', density: 51, level: 'MODERATE', people: 2110, loitering: 2, reid: 58 },
-  { name: 'Braga Street', density: 44, level: 'MODERATE', people: 1640, loitering: 1, reid: 41 },
-  { name: 'Trans Studio Mall', density: 27, level: 'LOW', people: 890, loitering: 0, reid: 22 },
-  { name: 'Kebun Binatang', density: 12, level: 'LOW', people: 430, loitering: 0, reid: 9 },
-]
-
-// ---------------- Weather / environment ----------------
-export const WEATHER = {
-  temperature: 28, feelsLike: 31, humidity: 68, rain: 0.2, wind: 6, condition: 'Partly Cloudy',
-  city: 'Bandung Metro', updated: '14:40:05 WIB',
-  stations: [
-    { id: 'WS-01', name: 'Sudirman Station', coords: [-6.83, 107.612], temp: 28, humidity: 66, rain: 0.1, wind: 6, pm25: 38 },
-    { id: 'WS-02', name: 'Alun-Alun Station', coords: [-6.921, 107.607], temp: 29, humidity: 64, rain: 0.0, wind: 5, pm25: 41 },
-    { id: 'WS-03', name: 'Lembang Ridge', coords: [-6.807, 107.617], temp: 24, humidity: 78, rain: 0.4, wind: 9, pm25: 22 },
-    { id: 'WS-04', name: 'Bojongsoang', coords: [-6.947, 107.61], temp: 30, humidity: 61, rain: 0.0, wind: 4, pm25: 44 },
-    { id: 'WS-05', name: 'Cibiru East', coords: [-6.893, 107.697], temp: 29, humidity: 63, rain: 0.1, wind: 5, pm25: 39 },
+  classification: [
+    { name: 'Motorcycle', value: 52, tone: '#8b5cf6' },
+    { name: 'Car', value: 30, tone: '#2563eb' },
+    { name: 'Truck', value: 9, tone: '#0ea5e9' },
+    { name: 'Bus', value: 6, tone: '#10b981' },
+    { name: 'Other', value: 3, tone: '#94a3b8' },
   ],
 }
 
-export const FLOOD_SENSORS = [
-  { id: 'FL-01', name: 'Cikapundung River', level: 1.2, threshold: 2.5, status: 'NORMAL' },
-  { id: 'FL-02', name: 'Cidurian Culvert', level: 3.8, threshold: 4.0, status: 'WATCH' },
-  { id: 'FL-03', name: 'North Drainage', level: 2.1, threshold: 2.5, status: 'NORMAL' },
+// ---------------- ANPR records (sensitive, camera-linked) ----------------
+// `date` (ISO) drives the time-range filter; `dateLabel` is the UI display.
+export const ANPR_RECORDS = [
+  { id: 'ANPR-260814-011', date: '2026-08-14', dateLabel: '14 Agu', plate: 'D 1483 JD', vehicleType: 'Mobil', cameraId: camId('rd-padalarang', 'Simpang Ngamprah'), location: 'Simpang Ngamprah', district: 'Ngamprah', timestamp: '17:44:12', speed: 24, confidence: 0.96, direction: 'Barat' },
+  { id: 'ANPR-260814-010', date: '2026-08-14', dateLabel: '14 Agu', plate: 'D 9021 ST', vehicleType: 'Mobil', cameraId: camId('rd-lembang', 'Simpang Cibodas'), location: 'Simpang Cibodas', district: 'Lembang', timestamp: '17:41:55', speed: 18, confidence: 0.93, direction: 'Utara' },
+  { id: 'ANPR-260814-009', date: '2026-08-14', dateLabel: '14 Agu', plate: 'B 2450 XQ', vehicleType: 'Truk', cameraId: camId('rd-padalarang', 'Simpang Ngamprah'), location: 'Simpang Ngamprah', district: 'Ngamprah', timestamp: '17:39:02', speed: 21, confidence: 0.91, direction: 'Timur' },
+  { id: 'ANPR-260814-007', date: '2026-08-14', dateLabel: '14 Agu', plate: 'D 1029 BG', vehicleType: 'Mobil', cameraId: camId('rd-cimareme', 'Cimareme I'), location: 'Cimareme I', district: 'Padalarang', timestamp: '17:22:18', speed: 15, confidence: 0.94, direction: 'Barat' },
+  { id: 'ANPR-260814-005', date: '2026-08-14', dateLabel: '14 Agu', plate: 'D 3307 JP', vehicleType: 'Mobil', cameraId: camId('rd-cihampelas', 'Simpang Cihampelas'), location: 'Simpang Cihampelas', district: 'Cihampelas', timestamp: '17:10:04', speed: 41, confidence: 0.95, direction: 'Utara' },
+  { id: 'ANPR-260813-008', date: '2026-08-13', dateLabel: '13 Agu', plate: 'D 7713 MH', vehicleType: 'Motor', cameraId: camId('rd-batujajar', 'Simpang Batujajar'), location: 'Simpang Batujajar', district: 'Batujajar', timestamp: '17:30:41', speed: 38, confidence: 0.88, direction: 'Selatan' },
+  { id: 'ANPR-260813-006', date: '2026-08-13', dateLabel: '13 Agu', plate: 'B 8841 KA', vehicleType: 'Bus', cameraId: camId('rd-cimareme', 'Cimareme I'), location: 'Cimareme I', district: 'Padalarang', timestamp: '17:18:36', speed: 22, confidence: 0.9, direction: 'Timur' },
+  { id: 'ANPR-260813-002', date: '2026-08-13', dateLabel: '13 Agu', plate: 'D 6134 ER', vehicleType: 'Mobil', cameraId: camId('rd-cikalong', 'Simpang Cikalong'), location: 'Simpang Cikalong', district: 'Cikalong Wetan', timestamp: '16:40:55', speed: 33, confidence: 0.93, direction: 'Utara' },
+  { id: 'ANPR-260812-004', date: '2026-08-12', dateLabel: '12 Agu', plate: 'D 5560 CD', vehicleType: 'Motor', cameraId: camId('rd-cipatat', 'Jembatan Cipatat'), location: 'Jembatan Cipatat', district: 'Cipatat', timestamp: '16:58:27', speed: 35, confidence: 0.87, direction: 'Selatan' },
+  { id: 'ANPR-260812-003', date: '2026-08-12', dateLabel: '12 Agu', plate: 'B 1298 NZ', vehicleType: 'Truk', cameraId: camId('rd-cipatat', 'Jembatan Cipatat'), location: 'Jembatan Cipatat', district: 'Cipatat', timestamp: '16:51:13', speed: 28, confidence: 0.92, direction: 'Utara' },
+  { id: 'ANPR-260811-001', date: '2026-08-11', dateLabel: '11 Agu', plate: 'D 2031 AA', vehicleType: 'Mobil', cameraId: camId('rd-padalarang', 'Terminal Padalarang'), location: 'Terminal Padalarang', district: 'Ngamprah', timestamp: '16:22:39', speed: 26, confidence: 0.9, direction: 'Barat' },
 ]
 
-// ---------------- IoT / sensor ecosystem ----------------
-export const SENSOR_TYPES = [
-  { name: 'CCTV Cameras', count: CAMERA_TOTALS.total, unit: 'nodes', status: 'green' },
-  { name: 'GPS Trackers', count: 640, unit: 'nodes', status: 'green' },
-  { name: 'Smart Traffic Lights', count: 210, unit: 'corners', status: 'green' },
-  { name: 'Fire Alarms', count: 130, unit: 'points', status: 'green' },
-  { name: 'Body Cameras', count: 120, unit: 'units', status: 'green' },
-  { name: 'Emergency Call Boxes', count: 88, unit: 'points', status: 'green' },
-  { name: 'Variable Message Signs', count: 35, unit: 'boards', status: 'green' },
-  { name: 'Weather Stations', count: 24, unit: 'stations', status: 'green' },
-  { name: 'Flood / Water Sensors', count: 42, unit: 'sensors', status: 'amber' },
-  { name: 'Smart Parking Sensors', count: 60, unit: 'lots', status: 'green' },
-  { name: 'PM2.5 Air Sensors', count: 58, unit: 'sensors', status: 'amber' },
-  { name: 'Panic Buttons', count: 96, unit: 'points', status: 'green' },
-  { name: 'Drones', count: 12, unit: 'airborne', status: 'green' },
-]
-
-export const IOT_DEVICES = [
-  { id: 'TRF-1144', type: 'Smart Traffic Light', location: 'Sudirman × Asia Afrika', status: 'online', battery: 'GRID', updated: 'just now' },
-  { id: 'VMS-07', type: 'Variable Message Sign', location: 'Soekarno-Hatta Toll', status: 'online', battery: 'GRID', updated: '2 min' },
-  { id: 'FL-02', type: 'Flood Sensor', location: 'Cidurian Culvert', status: 'watch', battery: '82%', updated: 'just now' },
-  { id: 'PM-118', type: 'PM2.5 Sensor', location: 'Cihampelas Walk', status: 'online', battery: '64%', updated: '5 min' },
-  { id: 'PAN-043', type: 'Panic Button', location: 'Trans Studio Mall', status: 'online', battery: '91%', updated: '22 min' },
-  { id: 'ECB-12', type: 'Emergency Call Box', location: 'Alun-Alun Square', status: 'online', battery: '77%', updated: '8 min' },
-  { id: 'BWC-A17', type: 'Body Camera', location: 'Patrol Unit 3', status: 'online', battery: '58%', updated: '1 min' },
-  { id: 'DRN-02', type: 'Patrol Drone', location: 'Lembang Ridge', status: 'online', battery: '44%', updated: 'just now' },
-  { id: 'WTR-03', type: 'Weather Station', location: 'Lembang Ridge', status: 'online', battery: 'GRID', updated: '3 min' },
-  { id: 'PKG-22', type: 'Smart Parking', location: 'Braga Street Lot B', status: 'online', battery: '88%', updated: '4 min' },
-]
-
-// ---------------- Predictions ----------------
-export const PREDICTIONS = [
-  {
-    id: 'PRD-401', corridor: 'Sudirman Corridor',
-    current: 'Volume rising 8%/15min during school pickup',
-    predicted: 'Congestion Index ≥ 3.0 (LOS E)',
-    warning: 'Early warning active · 18 min to threshold',
-    impact: 'Avg travel time +6 min · queue 480 → 900 m',
-    action: 'Extend northbound green +12s · reroute via Asia Afrika',
-    eta: 18, confidence: 0.86, state: 'PROJECTED',
-  },
-  {
-    id: 'PRD-402', corridor: 'Soekarno-Hatta',
-    current: 'Truck inflow rising ahead of toll closure',
-    predicted: 'Queue spillback onto main carriageway',
-    warning: 'Flagged · 26 min to predicted event',
-    impact: '2 lanes affected · delay +9 min',
-    action: 'Open alternate truck route · alert VMS-07',
-    eta: 26, confidence: 0.81, state: 'PROJECTED',
-  },
-  {
-    id: 'PRD-403', corridor: 'Alun-Alun Square',
-    current: 'Crowd density 3,204 and increasing',
-    predicted: 'Crowd surge above safe threshold at stage area',
-    warning: 'Monitoring · 35 min to predicted event',
-    impact: 'Exit flow constrained · evacuation time +150%',
-    action: 'Pre-position Public Safety · open secondary exit',
-    eta: 35, confidence: 0.79, state: 'PROJECTED',
-  },
-  {
-    id: 'PRD-404', corridor: 'Pasteur Link',
-    current: 'Evening flow returning to baseline',
-    predicted: 'Stable within LOS B · no intervention',
-    warning: 'Cleared · forecast updated',
-    impact: 'No disruption expected',
-    action: 'Continue passive monitoring',
-    eta: 0, confidence: 0.94, state: 'NOMINAL',
-  },
-]
-
-// ---------------- Reports ----------------
+// ---------------- Reports & history (traffic-focused) ----------------
 export const REPORTS = [
-  { id: 'RPT-2026-0427', title: 'Daily Operations Report', type: 'DAILY', period: '26 Aug 2026', status: 'READY', findings: '30 incidents, 98.6% camera uptime, congestion peaked 17:00 on Soekarno-Hatta.', generated: '14:45' },
-  { id: 'RPT-2026-0419', title: 'Weekly Traffic Summary', type: 'WEEKLY', period: 'Wk 34', status: 'READY', findings: 'Average CI 1.8; Sudirman above urban threshold on 3 of 7 days.', generated: 'Mon 06:30' },
-  { id: 'RPT-2026-0412', title: 'Monthly Incident Report', type: 'MONTHLY', period: 'Jul 2026', status: 'READY', findings: '312 incidents registered; 68% resolved within SOP window.', generated: '01 Aug' },
-  { id: 'RPT-2026-0408', title: 'Camera Health Report', type: 'SYSTEM', period: 'Rolling', status: 'READY', findings: '18 cameras offline; 11 unresolved for > 2 h.', generated: '14:00' },
-  { id: 'RPT-2026-0399', title: 'AI Accuracy Report', type: 'MODEL', period: 'Jul 2026', status: 'READY', findings: 'mAP@0.5 94.2% on 1.8M detections; false-positive drift +0.2%.', generated: '01 Aug' },
-  { id: 'RPT-2026-0431', title: 'Operational Summary (Night)', type: 'DAILY', period: '25 Aug 2026', status: 'PENDING', findings: 'Compiling shift summary from 24h telemetry.', generated: 'Scheduled 06:00' },
+  { id: 'RPT-260814', title: 'Laporan Operasional Harian', type: 'DAILY', period: '14 Agu 2026', status: 'READY', summary: 'Volume 84.210 kendaraan · kecepatan rata 36 km/h · 3 insiden · puncak kemacetan 17:00 di Ngamprah–Padalarang.', metrics: { volume: 84210, speed: 36, congestion: 2.1, incidents: 3 }, generated: '15:45' },
+  { id: 'RPT-260814-H1', title: 'Ringkasan Jam Terpadat', type: 'HOURLY', period: '17:00–18:00', status: 'READY', summary: 'Index kemacetan 3.2 (berat). Sepeda motor 1.500 · mobil 1.080 · truk 190.', metrics: { volume: 2860, speed: 26, congestion: 3.2, incidents: 1 }, generated: '18:05' },
+  { id: 'RPT-260812', title: 'Analisis Volume Mingguan', type: 'WEEKLY', period: 'Wk 33', status: 'READY', summary: 'Volume naik 4% vs minggu lalu. Lembang terdampak puncak akhir pekan.', metrics: { volume: 581000, speed: 38, congestion: 1.8, incidents: 19 }, generated: 'Sen 06:30' },
+  { id: 'RPT-260730', title: 'Laporan Bulanan Juli', type: 'MONTHLY', period: 'Jul 2026', status: 'READY', summary: '82 insiden tercatat · 92% tertangani dalam SOP · kamera online rata-rata 94%.', metrics: { volume: 2590000, speed: 37, congestion: 1.9, incidents: 82 }, generated: '01 Agu' },
+  { id: 'RPT-260814-C', title: 'Kesehatan Kamera CCTV', type: 'SYSTEM', period: 'Rolling', status: 'READY', summary: '4 kamera offline. KBB-24 (Simpang Cihampelas) terputus 1j 12m tanpa resolusi.', metrics: { volume: 0, speed: 0, congestion: 0, incidents: 0 }, generated: '16:30' },
+  { id: 'RPT-260814-A', title: 'Kinerja Modul AI', type: 'MODEL', period: '7 hari', status: 'READY', summary: 'Akurasi deteksi 94% · ANPR 91% · false-positive drift +0.3%.', metrics: { volume: 0, speed: 0, congestion: 0, incidents: 0 }, generated: '09:00' },
 ]
 
-// ---------------- Alerts ----------------
-export const ALERTS = [
-  { id: 'ALT-9001', type: 'CRITICAL', message: 'Multi-vehicle collision detected at Sudirman Intersection.', time: '14:38', read: false },
-  { id: 'ALT-9002', type: 'HIGH', message: 'Smoke plume rising near Orchard Corner (CAM-0003).', time: '13:12', read: false },
-  { id: 'ALT-9003', type: 'SYSTEM', message: 'CAM-0011 Ridge Crest offline for 2h 14m — maintenance ticket open.', time: '12:04', read: false },
-  { id: 'ALT-9004', type: 'MEDIUM', message: 'Flood sensor FL-02 at 95% threshold in Cidurian Culvert.', time: '11:48', read: true },
-  { id: 'ALT-9005', type: 'SYSTEM', message: 'GPU cluster autoscaled to 3 nodes during peak inference.', time: '11:02', read: true },
-  { id: 'ALT-9006', type: 'LOW', message: 'Smart parking lot Braga B at 94% occupancy.', time: '10:31', read: true },
+// ---------------- Users, roles & access ----------------
+export const MODULE_GATES = [
+  { id: 'live', label: 'Live Streaming', scope: ['atcs_operator', 'decision_maker', 'system_admin', 'external_agency'] },
+  { id: 'detection', label: 'Vehicle Detection', scope: ['atcs_operator', 'system_admin'] },
+  { id: 'counting', label: 'Vehicle Counting', scope: ['atcs_operator', 'system_admin'] },
+  { id: 'speed', label: 'Speed Estimation', scope: ['atcs_operator', 'decision_maker', 'system_admin'] },
+  { id: 'congestion', label: 'Congestion + Alert', scope: ['atcs_operator', 'decision_maker', 'system_admin', 'external_agency'] },
+  { id: 'wrongWay', label: 'Wrong-Way Detection', scope: ['atcs_operator', 'system_admin'] },
+  { id: 'incident', label: 'Incident Detection', scope: ['atcs_operator', 'decision_maker', 'system_admin'] },
+  { id: 'anpr', label: 'ANPR', scope: ['system_admin', 'external_agency'] },
+  { id: 'reports', label: 'Reports & History', scope: ['atcs_operator', 'decision_maker', 'system_admin'] },
+  { id: 'settings', label: 'System Settings', scope: ['system_admin'] },
 ]
 
-// ---------------- Quick actions / command center ----------------
-export const QUICK_ACTIONS = [
-  { id: 'qa1', label: 'Dispatch Unit', tone: 'rose', desc: 'Route nearest response unit' },
-  { id: 'qa2', label: 'Open Burst View', tone: 'sky', desc: 'Camera-to-camera tracking' },
-  { id: 'qa3', label: 'Trigger Prediction', tone: 'amber', desc: 'Re-forecast 6 corridors' },
-  { id: 'qa4', label: 'Sync Signal Corridor', tone: 'emerald', desc: 'Adaptive traffic-light sync' },
+export const ROLES = [
+  { id: 'atcs_operator', label: 'ATCS Operator', desc: 'Operator pemantauan lalu lintas harian' },
+  { id: 'decision_maker', label: 'Decision Maker', desc: 'Kepala Dinas / pengambil kebijakan' },
+  { id: 'system_admin', label: 'System Admin', desc: 'Administrator teknis & konfigurasi' },
+  { id: 'external_agency', label: 'External Agency', desc: 'Instansi eksternal resmi (terotorisasi)' },
 ]
 
+export const USERS = [
+  { id: 'USR-01', name: 'R. Sulistyono', username: 'r.sulistyono', role: 'system_admin', status: 'ACTIVE', lastActive: 'Baru saja' },
+  { id: 'USR-02', name: 'A. Fauzi', username: 'a.fauzi', role: 'atcs_operator', status: 'ACTIVE', lastActive: '2 menit' },
+  { id: 'USR-03', name: 'D. Pertiwi', username: 'd.pertiwi', role: 'atcs_operator', status: 'ACTIVE', lastActive: '18 menit' },
+  { id: 'USR-04', name: 'Ir. H. Mulyana', username: 'kadishub', role: 'decision_maker', status: 'ACTIVE', lastActive: '1 jam' },
+  { id: 'USR-05', name: 'Korlantas Ekst. Unit 2', username: 'eksternal.02', role: 'external_agency', status: 'ACTIVE', lastActive: '4 jam' },
+  { id: 'USR-06', name: 'T. Nugraha', username: 't.nugraha', role: 'atcs_operator', status: 'SUSPENDED', lastActive: '3 hari' },
+]
+
+export const CURRENT_USER = {
+  id: 'USR-01',
+  name: 'R. Sulistyono',
+  roleId: 'system_admin',
+  role: 'System Admin',
+  accessTier: 'ENTERPRISE',
+}
+
+export function roleHasAccess(roleId, moduleId) {
+  const gate = MODULE_GATES.find((m) => m.id === moduleId)
+  if (!gate) return false
+  return gate.scope.includes(roleId)
+}
+
+// ---------------- Map layers ----------------
 export const LAYER_TYPES = [
   { id: 'cameras', label: 'Cameras', color: '#10b981' },
   { id: 'incidents', label: 'Incidents', color: '#e11d48' },
   { id: 'congestion', label: 'Congestion', color: '#f59e0b' },
-  { id: 'weather', label: 'Weather Stations', color: '#0ea5e9' },
-  { id: 'iot', label: 'IoT / Sensors', color: '#8b5cf6' },
 ]
 
-export const MAP_POINTS = [
-  { id: 'MP-01', kind: 'camera', label: 'CAM-0001 · Sudirman', coords: [-6.8301, 107.612] },
-  { id: 'MP-02', kind: 'camera', label: 'CAM-0003 · Orchard', coords: [-6.8072, 107.6281] },
-  { id: 'MP-03', kind: 'camera', label: 'CAM-0010 · Alun-Alun', coords: [-6.9214, 107.6066] },
-  { id: 'MP-04', kind: 'camera', label: 'CAM-0011 · Ridge (offline)', coords: [-6.807, 107.617] },
-  { id: 'MP-05', kind: 'incident', label: 'INC-2201 · Collision', coords: [-6.8301, 107.6116] },
-  { id: 'MP-06', kind: 'incident', label: 'INC-2198 · Fire/Smoke', coords: [-6.8072, 107.6274] },
-  { id: 'MP-07', kind: 'incident', label: 'INC-2174 · Congestion', coords: [-6.9475, 107.61] },
-  { id: 'MP-08', kind: 'congestion', label: 'Soekarno-Hatta', coords: [-6.9475, 107.609] },
-  { id: 'MP-09', kind: 'congestion', label: 'Sudirman', coords: [-6.8304, 107.6124] },
-  { id: 'MP-10', kind: 'congestion', label: 'Buah Batu', coords: [-6.9256, 107.6256] },
-  { id: 'MP-11', kind: 'weather', label: 'WS-01 · Sudirman', coords: [-6.8298, 107.6122] },
-  { id: 'MP-12', kind: 'weather', label: 'WS-02 · Alun-Alun', coords: [-6.921, 107.6069] },
-  { id: 'MP-13', kind: 'weather', label: 'WS-03 · Lembang', coords: [-6.8068, 107.6172] },
-  { id: 'MP-14', kind: 'iot', label: 'TRF-1144 · Signal', coords: [-6.8302, 107.6121] },
-  { id: 'MP-15', kind: 'iot', label: 'FL-02 · Flood', coords: [-6.9002, 107.6201] },
-  { id: 'MP-16', kind: 'iot', label: 'PM-118 · Air', coords: [-6.8885, 107.6299] },
+export const CONGESTION_POINTS = ROAD_SUMMARY.filter((r) => r.congestion !== 'smooth').map((r) => {
+  const road = ROADS.find((x) => x.name === r.road)
+  return {
+    id: 'CG-' + road.id,
+    kind: 'congestion',
+    label: r.road,
+    sub: r.congestion === 'heavy' ? 'Berat' : 'Sedang',
+    coords: [(road.from[0] + road.to[0]) / 2, (road.from[1] + road.to[1]) / 2],
+  }
+})
+
+export const MAP_POINTS = [...CAMERA_POINTS, ...INCIDENT_POINTS, ...CONGESTION_POINTS]
+
+// ---------------- AI configuration (global presets) ----------------
+export const AI_CONFIG = [
+  { module: 'detection', params: { confidence: 0.5, iou: 0.45, model: 'YOLOv8-m' }, status: 'TRAINED' },
+  { module: 'counting', params: { linePosition: 58, hysteresis: 2, minVehicleHits: 3 }, status: 'CALIBRATED' },
+  { module: 'speed', params: { calibrationPoints: 4, smoothingFactor: 0.6 }, status: 'CALIBRATED' },
+  { module: 'congestion', params: { moderateThreshold: 1.5, heavyThreshold: 2.5, windowMinutes: 10 }, status: 'ACTIVE' },
+  { module: 'wrongWay', params: { trackSeconds: 12, minSpeed: 5, alertOnVehicle: 'ALL' }, status: 'ACTIVE' },
+  { module: 'incident', params: { stoppedSeconds: 20, confidenceMin: 0.8, alertDelayS: 10 }, status: 'ACTIVE' },
+  { module: 'anpr', params: { region: 'ID', minPlateHits: 2, sensitiveLevel: 'RESTRICTED' }, status: 'ACTIVE' },
 ]
+
+// =============================================================
+// Envelope: resources retrievable as { status: 'success', data: }
+// so a future backend can replace this file transparently.
+// =============================================================
+export const MOCK_DB = {
+  region: REGION,
+  system: SYSTEM,
+  districts: DISTRICTS,
+  roads: ROADS,
+  cameras: CAMERAS,
+  cameraTotals: CAMERA_TOTALS,
+  cameraPoints: CAMERA_POINTS,
+  cameraMap: CAMERA_MAP,
+  visionOverlays: VISION_OVERLAYS,
+  incidents: INCIDENTS,
+  incidentWorkflow: INCIDENT_WORKFLOW,
+  severity: SEVERITY,
+  alerts: ALERTS,
+  trafficSeries: TRAFFIC_SERIES,
+  roadSummary: ROAD_SUMMARY,
+  vehicleStats: VEHICLE_STATS,
+  anprRecords: ANPR_RECORDS,
+  reports: REPORTS,
+  users: USERS,
+  roles: ROLES,
+  moduleGates: MODULE_GATES,
+  currentUser: CURRENT_USER,
+  aiModules: AI_MODULES,
+  subscriptionTiers: SUBSCRIPTION_TIERS,
+  aiConfig: AI_CONFIG,
+  layerTypes: LAYER_TYPES,
+  mapPoints: MAP_POINTS,
+}
+
+export const MOCK_RESPONSE = { status: 'success', data: MOCK_DB }
+
+export function mockRequest(resource) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({ status: 'success', data: MOCK_DB[resource] ?? null })
+    }, 150)
+  })
+}
